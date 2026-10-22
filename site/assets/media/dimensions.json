@@ -1,0 +1,148 @@
+{
+  "packing-mesh-hand": {
+    "width": 480,
+    "height": 853,
+    "widths": [
+      480
+    ]
+  },
+  "hero-bamboo-bunch": {
+    "width": 960,
+    "height": 598,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "curing-hanging-bunches": {
+    "width": 480,
+    "height": 897,
+    "widths": [
+      480
+    ]
+  },
+  "curing-handful-1": {
+    "width": 480,
+    "height": 861,
+    "widths": [
+      480
+    ]
+  },
+  "curing-handful-2": {
+    "width": 480,
+    "height": 861,
+    "widths": [
+      480
+    ]
+  },
+  "size-reference-cap": {
+    "width": 480,
+    "height": 861,
+    "widths": [
+      480
+    ]
+  },
+  "packing-white-mesh": {
+    "width": 480,
+    "height": 853,
+    "widths": [
+      480
+    ]
+  },
+  "product-closeup-bowl": {
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "grading-red-crate": {
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "grading-handful-night": {
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "warehouse-curing-pile": {
+    "width": 480,
+    "height": 853,
+    "widths": [
+      480
+    ]
+  },
+  "warehouse-floor": {
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "grading-handful-2": {
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "dispatch-truck-sacks": {
+    "width": 480,
+    "height": 644,
+    "widths": [
+      480
+    ]
+  },
+  "harvest-bunch-sunset": {
+    "width": 480,
+    "height": 640,
+    "widths": [
+      480
+    ]
+  },
+  "field-harvest-green": {
+    "width": 480,
+    "height": 633,
+    "widths": [
+      480
+    ]
+  },
+  "field-irrigation-1-poster": {
+    "width": 478,
+    "height": 850,
+    "widths": [
+      478
+    ]
+  },
+  "curing-pile-poster": {
+    "width": 474,
+    "height": 850,
+    "widths": [
+      474
+    ]
+  },
+  "packed-sacks-poster": {
+    "width": 478,
+    "height": 850,
+    "widths": [
+      478
+    ]
+  },
+  "field-irrigation-2-poster": {
+    "width": 478,
+    "height": 850,
+    "widths": [
+      478
+    ]
+  }
+}
