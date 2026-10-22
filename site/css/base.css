@@ -74,6 +74,6 @@ section[id] { scroll-margin-top: var(--header-h); }
 /* Unconfirmed business facts; the launch gate refuses any data-todo. */
 .todo {
   background: #fef08a;
-  color: inherit;
+  color: var(--c-text);
   text-decoration: underline dotted;
 }

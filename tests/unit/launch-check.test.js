@@ -1,0 +1,59 @@
+// @vitest-environment node
+import { test, expect } from 'vitest';
+import { findLaunchBlockers } from '../../scripts/launch-check.mjs';
+
+const all = () => true;
+
+test('flags data-todo with line number', () => {
+  expect(findLaunchBlockers([{ path: 'index.html', content: '<p>\n<mark data-todo="nib">x</mark>' }], all))
+    .toEqual(['index.html:2 unconfirmed placeholder']);
+});
+
+test('flags TODO in js', () => {
+  const blockers = findLaunchBlockers([{ path: 'js/config.js', content: "export const N = '62'; // TODO: confirm" }], all);
+  expect(blockers).toEqual(['js/config.js:1 unconfirmed placeholder']);
+});
+
+test('flags references to resources/', () => {
+  const blockers = findLaunchBlockers([{ path: 'index.html', content: '<a href="https://x.com/resources/a.jpg">a</a>' }], all);
+  expect(blockers).toEqual(['index.html:1 references resources/']);
+});
+
+test('flags missing srcset candidate', () => {
+  const html = '<img alt="a" width="1" height="1" src="a.jpg" srcset="a.jpg 480w, b.jpg 960w">';
+  expect(findLaunchBlockers([{ path: 'index.html', content: html }], p => p === 'a.jpg'))
+    .toEqual(['index.html missing asset b.jpg']);
+});
+
+test('checks source srcset, poster and data-poster too', () => {
+  const html = `<picture><source srcset="c.avif 480w"><img alt="a" width="1" height="1" src="a.jpg"></picture>
+    <a href="v.mp4" data-video data-poster="p.jpg">v</a><video poster="q.jpg"></video>`;
+  expect(findLaunchBlockers([{ path: 'index.html', content: html }], p => p === 'a.jpg').sort())
+    .toEqual(['index.html missing asset c.avif', 'index.html missing asset p.jpg',
+      'index.html missing asset q.jpg', 'index.html missing asset v.mp4']);
+});
+
+test('ignores external, anchor, mailto, tel links', () => {
+  const html = '<a href="https://wa.me/62">w</a><a href="#about">a</a><a href="mailto:x@y.z">m</a><a href="tel:+62">t</a>';
+  expect(findLaunchBlockers([{ path: 'index.html', content: html }], () => false)).toEqual([]);
+});
+
+test('flags img without height', () => {
+  const html = '<img alt="a" width="1" src="a.jpg">';
+  expect(findLaunchBlockers([{ path: 'index.html', content: html }], all)).toEqual(['index.html img missing height (a.jpg)']);
+});
+
+test('flags img with empty alt', () => {
+  const html = '<img alt="" width="1" height="1" src="a.jpg">';
+  expect(findLaunchBlockers([{ path: 'index.html', content: html }], all)).toEqual(['index.html img missing alt (a.jpg)']);
+});
+
+test('skips the JS-filled lightbox image', () => {
+  const html = '<dialog><img class="lightbox-img" alt=""></dialog>';
+  expect(findLaunchBlockers([{ path: 'index.html', content: html }], all)).toEqual([]);
+});
+
+test('clean input returns []', () => {
+  const html = '<img alt="a" width="1" height="1" src="a.jpg">';
+  expect(findLaunchBlockers([{ path: 'index.html', content: html }, { path: 'css/x.css', content: 'a{}' }], all)).toEqual([]);
+});
