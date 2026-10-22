@@ -107,8 +107,6 @@ figcaption { margin-top: 8px; font-size: .85rem; color: var(--c-muted); }
 [data-season="unknown"], .calendar-legend [data-season="unknown"]::before { background: var(--c-linen); border: 1px dashed #a8a29e; }
 .calendar-legend li { background: none; border: 0; color: var(--c-text); }
 
-/* Temporary until sections have content. */
-main > section:not(.section):not(.hero) { min-height: 60vh; }
 
 /* Logistics */
 .logistics-grid { display: grid; gap: 20px; }
@@ -128,3 +126,9 @@ main > section:not(.section):not(.hero) { min-height: 60vh; }
 .g-item img, .g-item video { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
 .g-item a img { transition: transform .3s; }
 .g-item a:hover img { transform: scale(1.03); }
+
+/* Contact */
+.contact-grid { display: grid; gap: 20px; align-items: start; }
+@media (min-width: 1024px) { .contact-grid { grid-template-columns: 1fr 2fr; } }
+.wa-card { border-top: 4px solid var(--c-green); }
+.rfq-card { position: relative; }

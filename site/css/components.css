@@ -375,3 +375,38 @@
 .lightbox-prev, .lightbox-next { top: 50%; transform: translateY(-50%); }
 .lightbox-prev { left: 6px; }
 .lightbox-next { right: 6px; }
+
+/* RFQ form */
+.rfq-form { display: grid; gap: 16px; }
+.field { display: grid; gap: 6px; }
+.field-row { display: grid; gap: 16px; }
+@media (min-width: 640px) {
+  .field-row { grid-template-columns: 1fr 1fr; }
+  .field-row-3 { grid-template-columns: repeat(3, 1fr); }
+}
+.field label { font-size: .9rem; font-weight: 600; }
+.req { color: var(--c-crimson); }
+.field input:not([type="checkbox"]),
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #a8a29e;
+  border-radius: 8px;
+  background: var(--c-white);
+  font: inherit;
+  color: inherit;
+}
+.field [aria-invalid="true"] { border-color: #b91c1c; box-shadow: 0 0 0 1px #b91c1c; }
+.field-error { margin: 0; min-height: 0; font-size: .85rem; color: #b91c1c; }
+.field-error:empty { display: none; }
+.field-check { grid-template-columns: auto 1fr; align-items: start; column-gap: 10px; }
+.field-check input { width: 20px; height: 20px; margin-top: 2px; }
+.field-check .field-error { grid-column: 1 / -1; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.rfq-form button[disabled] { opacity: .7; cursor: progress; }
+
+.rfq-status { padding: 20px; border-radius: var(--radius); background: #f0fdf4; border: 1px solid #bbf7d0; }
+.rfq-status-error { margin-top: 16px; background: #fef2f2; border-color: #fecaca; }
+.rfq-status h4 { margin-bottom: 8px; }
