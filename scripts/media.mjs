@@ -22,8 +22,9 @@ export async function processImage({ src, name, extract }, { srcDir, outDir }) {
 
   const { info } = await base(file, extract).toBuffer({ resolveWithObject: true });
   const sourceWidth = info.width;
-  const fitting = WIDTHS.filter(w => w <= sourceWidth);
-  const widths = fitting.length ? fitting : [sourceWidth];
+  // Breakpoints that fit, plus the native width so full-size viewing keeps every pixel.
+  const widths = WIDTHS.filter(w => w <= sourceWidth);
+  if (widths.at(-1) !== sourceWidth && sourceWidth < WIDTHS.at(-1)) widths.push(sourceWidth);
 
   let largest;
   for (const w of widths) {
@@ -43,6 +44,7 @@ export async function processVideo({ src, name, keepAudio }, { srcDir, outDir })
 
   await run('ffmpeg', [
     '-y', '-loglevel', 'error', '-i', file,
+    '-map_metadata', '-1',
     '-vf', "scale='min(720,iw)':-2",
     '-c:v', 'libx264', '-preset', 'slow', '-b:v', '1500k', '-maxrate', '2M', '-bufsize', '3M',
     '-movflags', '+faststart',

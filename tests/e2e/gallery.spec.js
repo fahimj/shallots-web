@@ -22,3 +22,13 @@ test('video tile loads the video on click', async ({ page }) => {
   await tile.click();
   await expect(page.locator(`#gallery video[src="${href}"]`)).toHaveCount(1);
 });
+
+test('lightbox links open the largest available image', async ({ page, request }) => {
+  const dims = await (await request.get('/assets/media/dimensions.json')).json();
+  await page.goto('/');
+  const hrefs = await page.locator('#gallery [data-lightbox]').evaluateAll(as => as.map(a => a.getAttribute('href')));
+  for (const href of hrefs) {
+    const [, name, width] = href.match(/assets\/media\/(.+)-(\d+)\.jpg$/);
+    expect(+width, name).toBe(dims[name].widths.at(-1));
+  }
+});

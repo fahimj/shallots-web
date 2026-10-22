@@ -49,3 +49,15 @@ test('no-JS native submit is possible', async ({ browser }) => {
   expect(await form.getAttribute('action')).toMatch(/^https:\/\//);
   await context.close();
 });
+
+test('no-JS empty submit is blocked by native validation', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  let posted = false;
+  await page.route('https://formspree.io/**', route => { posted = true; return route.abort(); });
+  await page.goto('http://localhost:4173/');
+  await page.click('#rfq button[type=submit]');
+  await page.waitForTimeout(300);
+  expect(posted).toBe(false);
+  await context.close();
+});

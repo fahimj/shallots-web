@@ -8,7 +8,8 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { processImage, buildOgImage } from '../../scripts/media.mjs';
+import { execFileSync } from 'node:child_process';
+import { processImage, processVideo, buildOgImage } from '../../scripts/media.mjs';
 import { IMAGES, VIDEOS } from '../../scripts/media-manifest.mjs';
 
 let srcDir;
@@ -32,16 +33,23 @@ describe('processImage', () => {
     const src = await sharp(path.join(srcDir, 'wide.jpg')).metadata();
     expect(src.exif).toBeDefined();
     await processImage({ src: 'wide.jpg', name: 'x' }, { srcDir, outDir });
-    expect((await sharp(path.join(outDir, 'x-960.jpg')).metadata()).exif).toBeUndefined();
+    expect((await sharp(path.join(outDir, 'x-1000.jpg')).metadata()).exif).toBeUndefined();
   });
 
-  test('skips widths larger than source', async () => {
+  test('skips breakpoints larger than source but keeps native width', async () => {
     const result = await processImage({ src: 'wide.jpg', name: 'w' }, { srcDir, outDir });
-    expect(result.widths).toEqual([480, 960]);
+    expect(result.widths).toEqual([480, 960, 1000]);
+    expect(result.width).toBe(1000);
     expect(existsSync(path.join(outDir, 'w-480.avif'))).toBe(true);
-    expect(existsSync(path.join(outDir, 'w-960.webp'))).toBe(true);
-    expect(existsSync(path.join(outDir, 'w-960.jpg'))).toBe(true);
+    expect(existsSync(path.join(outDir, 'w-1000.webp'))).toBe(true);
+    expect(existsSync(path.join(outDir, 'w-1000.jpg'))).toBe(true);
     expect(existsSync(path.join(outDir, 'w-1600.jpg'))).toBe(false);
+  });
+
+  test('does not duplicate a source that matches a breakpoint', async () => {
+    await fixture('exact.jpg', 960, 600);
+    const result = await processImage({ src: 'exact.jpg', name: 'x960' }, { srcDir, outDir });
+    expect(result.widths).toEqual([480, 960]);
   });
 
   test('handles narrow source', async () => {
@@ -55,7 +63,7 @@ describe('processImage', () => {
       { src: 'wide.jpg', name: 'e', extract: { left: 0, top: 100, width: 1000, height: 600 } },
       { srcDir, outDir },
     );
-    expect(result.height / result.width).toBeCloseTo(0.6, 2);
+    expect([result.width, result.height]).toEqual([1000, 600]);
   });
 });
 
@@ -75,4 +83,15 @@ test('buildOgImage outputs 1200x630', async () => {
   const meta = await sharp(outPath).metadata();
   expect([meta.width, meta.height]).toEqual([1200, 630]);
   expect(meta.exif).toBeUndefined();
+});
+
+test('processVideo strips location metadata', async () => {
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=320x240:rate=10:duration=2',
+    '-metadata', 'location=+12.3400+056.7800/', '-metadata', 'com.apple.quicktime.location.ISO6709=+12.3400+056.7800/',
+    '-c:v', 'libx264', path.join(srcDir, 'geo.mp4')]);
+  const tags = file => JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format_tags', '-of', 'json', file]))
+    .format.tags ?? {};
+  expect(JSON.stringify(tags(path.join(srcDir, 'geo.mp4')))).toContain('12.34');
+  await processVideo({ src: 'geo.mp4', name: 'geo', keepAudio: false }, { srcDir, outDir });
+  expect(JSON.stringify(tags(path.join(outDir, 'geo.mp4')))).not.toContain('12.34');
 });

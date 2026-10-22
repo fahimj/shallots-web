@@ -30,23 +30,53 @@ export function readRfqForm(form) {
   return data;
 }
 
-export async function submitRfq(data, { endpoint, fetchImpl = fetch }) {
+export async function submitRfq(data, { endpoint, fetchImpl = fetch, timeoutMs = 20_000 }) {
   if (data._gotcha) return { ok: true };
 
   const { _gotcha, ...fields } = data;
+  const controller = new AbortController();
+  let timer;
+  // A stalled connection must still end in the error + WhatsApp fallback.
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error('timeout'));
+    }, timeoutMs);
+  });
   try {
-    const res = await fetchImpl(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ ...fields, _subject: `RFQ — ${data.company}` }),
-    });
+    const res = await Promise.race([
+      fetchImpl(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ ...fields, _subject: `RFQ — ${data.company}` }),
+        signal: controller.signal,
+      }),
+      timeout,
+    ]);
     return res.ok ? { ok: true } : { ok: false, error: SEND_ERROR };
   } catch {
     return { ok: false, error: SEND_ERROR };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-export function initRfqForm(form, { whatsappNumber, fetchImpl }) {
+function whatsAppHref(number, data) {
+  try {
+    return buildWhatsAppUrl(number, formatRfqMessage(data));
+  } catch {
+    return null;
+  }
+}
+
+function setWhatsAppLink(link, href) {
+  link.hidden = !href;
+  if (href) link.href = href;
+}
+
+export function initRfqForm(form, { whatsappNumber, fetchImpl, timeoutMs }) {
+  // Native validation stays on for visitors without JS.
+  form.noValidate = true;
   const button = form.querySelector('button[type=submit]');
   const label = button.textContent;
   const success = document.getElementById('rfq-success');
@@ -85,9 +115,11 @@ export function initRfqForm(form, { whatsappNumber, fetchImpl }) {
     button.textContent = 'Sending…';
     failure.hidden = true;
 
-    const fetchOpt = fetchImpl ? { fetchImpl } : {};
-    const result = await submitRfq(data, { endpoint: form.action, ...fetchOpt });
-    const waHref = buildWhatsAppUrl(whatsappNumber, formatRfqMessage(data));
+    const options = { endpoint: form.action };
+    if (fetchImpl) options.fetchImpl = fetchImpl;
+    if (timeoutMs) options.timeoutMs = timeoutMs;
+    const result = await submitRfq(data, options);
+    const waHref = whatsAppHref(whatsappNumber, data);
 
     sending = false;
     button.disabled = false;
@@ -95,12 +127,12 @@ export function initRfqForm(form, { whatsappNumber, fetchImpl }) {
 
     if (result.ok) {
       form.hidden = true;
-      success.querySelector('a.btn-wa').href = waHref;
+      setWhatsAppLink(success.querySelector('a.btn-wa'), waHref);
       success.hidden = false;
       success.focus?.();
     } else {
       failure.querySelector('.rfq-error-text').textContent = result.error;
-      failure.querySelector('a.btn-wa').href = waHref;
+      setWhatsAppLink(failure.querySelector('a.btn-wa'), waHref);
       failure.hidden = false;
     }
   });

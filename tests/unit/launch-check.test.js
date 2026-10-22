@@ -57,3 +57,21 @@ test('clean input returns []', () => {
   const html = '<img alt="a" width="1" height="1" src="a.jpg">';
   expect(findLaunchBlockers([{ path: 'index.html', content: html }, { path: 'css/x.css', content: 'a{}' }], all)).toEqual([]);
 });
+
+const config = n => ({ path: 'js/config.js', content: `export const WHATSAPP_NUMBER = '${n}';` });
+
+test('flags placeholder domain even without a TODO marker', () => {
+  expect(findLaunchBlockers([{ path: 'index.html', content: '"url": "https://example.com/",' }], all))
+    .toEqual(['index.html:1 placeholder domain example.com']);
+});
+
+test('flags a business number in local format', () => {
+  expect(findLaunchBlockers([config('0812 0000 0000')], all))
+    .toEqual(['js/config.js invalid WHATSAPP_NUMBER (needs country code, 8–15 digits)']);
+});
+
+test('flags wa.me links that do not match WHATSAPP_NUMBER', () => {
+  const html = '<a href="https://wa.me/6281111111111?text=x">a</a>\n<a href="https://wa.me/6281222222222">b</a>';
+  expect(findLaunchBlockers([config('6281222222222'), { path: 'index.html', content: html }], all))
+    .toEqual(['index.html:1 WhatsApp link does not match WHATSAPP_NUMBER']);
+});

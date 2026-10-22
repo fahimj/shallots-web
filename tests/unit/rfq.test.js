@@ -159,3 +159,46 @@ describe('initRfqForm', () => {
     expect(document.getElementById('company-error').textContent).toBe('');
   });
 });
+
+describe('review fixes', () => {
+  test('a request that never answers times out as a failure', async () => {
+    const result = await submitRfq(valid, { endpoint: 'https://e', fetchImpl: () => new Promise(() => {}), timeoutMs: 20 });
+    expect(result).toEqual({ ok: false, error: "We couldn't send your request. Please try again, or send it to us on WhatsApp." });
+  });
+
+  test('a stalled request unlocks the form and shows the fallback', async () => {
+    document.body.innerHTML = FORM;
+    const form = document.getElementById('rfq');
+    initRfqForm(form, { whatsappNumber: '6281200000000', fetchImpl: () => new Promise(() => {}), timeoutMs: 20 });
+    for (const [k, v] of Object.entries(valid)) {
+      const el = form.elements[k];
+      if (el) { if (el.type === 'checkbox') el.checked = v; else el.value = v; }
+    }
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    await new Promise(r => setTimeout(r, 60));
+    expect(document.getElementById('rfq-error').hidden).toBe(false);
+    expect(form.querySelector('button[type=submit]').disabled).toBe(false);
+  });
+
+  test('a malformed business number does not lock the form after a successful send', async () => {
+    document.body.innerHTML = FORM;
+    const form = document.getElementById('rfq');
+    initRfqForm(form, { whatsappNumber: '0812 0000 0000', fetchImpl: async () => ({ ok: true }) });
+    for (const [k, v] of Object.entries(valid)) {
+      const el = form.elements[k];
+      if (el) { if (el.type === 'checkbox') el.checked = v; else el.value = v; }
+    }
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    await new Promise(r => setTimeout(r, 0));
+    expect(document.getElementById('rfq-success').hidden).toBe(false);
+    expect(form.querySelector('button[type=submit]').disabled).toBe(false);
+  });
+
+  test('initRfqForm turns off native validation only once JS is running', () => {
+    document.body.innerHTML = FORM.replace(' novalidate', '');
+    const form = document.getElementById('rfq');
+    expect(form.noValidate).toBe(false);
+    initRfqForm(form, { whatsappNumber: '6281200000000' });
+    expect(form.noValidate).toBe(true);
+  });
+});

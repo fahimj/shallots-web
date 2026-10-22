@@ -18,13 +18,28 @@ function localUrls(document) {
   return [...new Set(urls.filter(u => u && !EXTERNAL.test(u)))];
 }
 
+function whatsappNumber(files) {
+  const config = files.find(f => f.path.endsWith('config.js'));
+  return config?.content.match(/WHATSAPP_NUMBER\s*=\s*['"]([^'"]*)['"]/)?.[1];
+}
+
 export function findLaunchBlockers(files, exists) {
   const blockers = [];
+  const number = whatsappNumber(files);
+
+  if (number !== undefined && !/^[1-9]\d{7,14}$/.test(number)) {
+    blockers.push('js/config.js invalid WHATSAPP_NUMBER (needs country code, 8–15 digits)');
+  }
 
   for (const { path, content } of files) {
     content.split('\n').forEach((line, i) => {
-      if (line.includes('TODO') || line.includes('data-todo')) blockers.push(`${path}:${i + 1} unconfirmed placeholder`);
-      if (path.endsWith('.html') && line.includes('resources/')) blockers.push(`${path}:${i + 1} references resources/`);
+      const at = `${path}:${i + 1}`;
+      if (line.includes('TODO') || line.includes('data-todo')) blockers.push(`${at} unconfirmed placeholder`);
+      if (line.includes('example.com')) blockers.push(`${at} placeholder domain example.com`);
+      if (path.endsWith('.html') && line.includes('resources/')) blockers.push(`${at} references resources/`);
+      if (number && [...line.matchAll(/wa\.me\/(\d+)/g)].some(m => m[1] !== number)) {
+        blockers.push(`${at} WhatsApp link does not match WHATSAPP_NUMBER`);
+      }
     });
   }
 

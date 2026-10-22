@@ -1,52 +1,59 @@
 {
   "packing-mesh-hand": {
-    "width": 480,
-    "height": 853,
+    "width": 720,
+    "height": 1280,
     "widths": [
-      480
+      480,
+      720
     ]
   },
   "hero-bamboo-bunch": {
-    "width": 960,
-    "height": 598,
+    "width": 963,
+    "height": 600,
     "widths": [
       480,
-      960
+      960,
+      963
     ]
   },
   "curing-hanging-bunches": {
-    "width": 480,
-    "height": 897,
+    "width": 685,
+    "height": 1280,
     "widths": [
-      480
+      480,
+      685
     ]
   },
   "curing-handful-1": {
-    "width": 480,
-    "height": 861,
+    "width": 714,
+    "height": 1280,
     "widths": [
-      480
+      480,
+      714
     ]
   },
   "curing-handful-2": {
-    "width": 480,
-    "height": 861,
+    "width": 714,
+    "height": 1280,
     "widths": [
-      480
+      480,
+      714
     ]
   },
   "size-reference-cap": {
-    "width": 480,
-    "height": 861,
+    "width": 714,
+    "height": 1280,
     "widths": [
-      480
+      480,
+      714
     ]
   },
   "packing-white-mesh": {
-    "width": 480,
-    "height": 853,
+    "width": 720,
+    "height": 1280,
     "widths": [
-      480
+      480,
+      720
     ]
   },
   "product-closeup-bowl": {
@@ -74,10 +81,11 @@
     ]
   },
   "warehouse-curing-pile": {
-    "width": 480,
-    "height": 853,
+    "width": 900,
+    "height": 1600,
     "widths": [
-      480
+      480,
+      900
     ]
   },
   "warehouse-floor": {
@@ -97,24 +105,27 @@
     ]
   },
   "dispatch-truck-sacks": {
-    "width": 480,
-    "height": 644,
+    "width": 720,
+    "height": 966,
     "widths": [
-      480
+      480,
+      720
     ]
   },
   "harvest-bunch-sunset": {
-    "width": 480,
-    "height": 640,
+    "width": 675,
+    "height": 900,
     "widths": [
-      480
+      480,
+      675
     ]
   },
   "field-harvest-green": {
-    "width": 480,
-    "height": 633,
+    "width": 720,
+    "height": 949,
     "widths": [
-      480
+      480,
+      720
     ]
   },
   "field-irrigation-1-poster": {
