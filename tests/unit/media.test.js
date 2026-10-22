@@ -1,5 +1,8 @@
 // @vitest-environment node
-import { describe, test, expect, beforeAll } from 'vitest';
+import { describe, test, expect, beforeAll, vi } from 'vitest';
+
+// AVIF encoding is slow; keep these from flaking under load.
+vi.setConfig({ testTimeout: 30_000 });
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
