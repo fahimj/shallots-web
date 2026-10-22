@@ -116,3 +116,15 @@ main > section:not(.section):not(.hero) { min-height: 60vh; }
 
 .media-row { display: grid; gap: 16px; margin-top: 32px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .media-row img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
+
+/* Gallery */
+.gallery-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+@media (min-width: 640px) { .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+.g-item a { display: block; border-radius: var(--radius); overflow: hidden; }
+.g-item img, .g-item video { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
+.g-item a img { transition: transform .3s; }
+.g-item a:hover img { transform: scale(1.03); }

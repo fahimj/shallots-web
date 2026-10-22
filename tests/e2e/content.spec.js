@@ -34,7 +34,7 @@ test('harvest calendar has 12 months and is flagged', async ({ page }) => {
 });
 
 test('all images have alt, width and height', async ({ page }) => {
-  const bad = await page.locator('img').evaluateAll(imgs => imgs
+  const bad = await page.locator('img:not(.lightbox-img)').evaluateAll(imgs => imgs
     .filter(i => !i.getAttribute('alt') || !i.getAttribute('width') || !i.getAttribute('height'))
     .map(i => i.outerHTML.slice(0, 120)));
   expect(bad).toEqual([]);

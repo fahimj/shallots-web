@@ -343,3 +343,35 @@
 .footer-links a:hover { text-decoration: underline; }
 .footer-base { margin-top: 32px; padding-block: 20px; border-top: 1px solid #3f3f46; }
 .footer-base p { margin: 0; }
+
+/* Lightbox */
+.lightbox {
+  width: min(96vw, 1000px);
+  max-height: 94vh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--c-charcoal);
+  color: var(--c-white);
+}
+.lightbox::backdrop { background: rgba(0, 0, 0, .85); }
+.lightbox figure { margin: 0; padding: 48px 56px 16px; }
+.lightbox-img { max-height: 76vh; width: auto; margin-inline: auto; border-radius: 8px; }
+.lightbox-caption { margin-top: 12px; text-align: center; color: #e7e5e4; }
+.lightbox button {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .12);
+  color: var(--c-white);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.lightbox button:hover { background: rgba(255, 255, 255, .25); }
+.lightbox-close { top: 8px; right: 8px; }
+.lightbox-prev, .lightbox-next { top: 50%; transform: translateY(-50%); }
+.lightbox-prev { left: 6px; }
+.lightbox-next { right: 6px; }
