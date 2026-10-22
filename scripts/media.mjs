@@ -72,3 +72,10 @@ export async function buildAll({ srcDir, outDir }) {
   }
   await writeFile(path.join(outDir, 'dimensions.json'), JSON.stringify(dimensions, null, 2) + '\n');
 }
+
+export async function buildOgImage({ src, outPath, extract }) {
+  await base(src, extract)
+    .resize({ width: 1200, height: 630, fit: 'cover', position: 'attention' })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toFile(outPath);
+}

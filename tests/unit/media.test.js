@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { processImage } from '../../scripts/media.mjs';
+import { processImage, buildOgImage } from '../../scripts/media.mjs';
 import { IMAGES, VIDEOS } from '../../scripts/media-manifest.mjs';
 
 let srcDir;
@@ -67,4 +67,12 @@ test('manifest excludes generated images and media #13', () => {
   }
   const names = all.map(e => e.name);
   expect(new Set(names).size).toBe(names.length);
+});
+
+test('buildOgImage outputs 1200x630', async () => {
+  const outPath = path.join(outDir, 'og.jpg');
+  await buildOgImage({ src: path.join(srcDir, 'wide.jpg'), outPath });
+  const meta = await sharp(outPath).metadata();
+  expect([meta.width, meta.height]).toEqual([1200, 630]);
+  expect(meta.exif).toBeUndefined();
 });
