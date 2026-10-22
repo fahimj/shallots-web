@@ -48,3 +48,9 @@ test('scroll spy highlights current section', async ({ page }) => {
   await page.evaluate(() => document.getElementById('specifications').scrollIntoView());
   await expect(page.locator('#site-nav a[href="#specifications"]')).toHaveAttribute('aria-current', 'true');
 });
+
+test('header fits on one row at 375px', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/');
+  expect(await page.locator('.site-header').evaluate(h => h.offsetHeight)).toBeLessThanOrEqual(72);
+});

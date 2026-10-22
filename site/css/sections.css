@@ -109,3 +109,10 @@ figcaption { margin-top: 8px; font-size: .85rem; color: var(--c-muted); }
 
 /* Temporary until sections have content. */
 main > section:not(.section):not(.hero) { min-height: 60vh; }
+
+/* Logistics */
+.logistics-grid { display: grid; gap: 20px; }
+@media (min-width: 768px) { .logistics-grid { grid-template-columns: 1fr 1fr; } }
+
+.media-row { display: grid; gap: 16px; margin-top: 32px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.media-row img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }

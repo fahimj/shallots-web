@@ -39,3 +39,34 @@ test('all images have alt, width and height', async ({ page }) => {
     .map(i => i.outerHTML.slice(0, 120)));
   expect(bad).toEqual([]);
 });
+
+test('spec table has the spec rows in order', async ({ page }) => {
+  expect(await page.locator('#specifications th[scope="row"]').allTextContents()).toEqual([
+    'Product', 'Origin', 'Variety', 'Grade A', 'Grade Super', 'Curing', 'Defects', 'Pungency / Aroma',
+    'Packaging', 'Container load', 'Container type & settings', 'Minimum order', 'Samples', 'Payment terms',
+  ]);
+});
+
+test('no moisture figure shown', async ({ page }) => {
+  expect(await page.locator('#specifications').innerText()).not.toMatch(/moisture/i);
+});
+
+test('logistics lists 4 route stops and 4 documents', async ({ page }) => {
+  await expect(page.locator('#logistics .route li')).toHaveCount(4);
+  await expect(page.locator('#logistics .documents li')).toHaveCount(4);
+  await expect(page.locator('#logistics .documents')).toContainText('Phytosanitary Certificate — issued by Badan Karantina Indonesia (Barantin)');
+});
+
+test('transit times only for confirmed markets', async ({ page }) => {
+  await expect(page.locator('#logistics .transit li')).toHaveCount(3);
+  await expect(page.locator('#logistics')).toContainText('Estimated sea transit; varies with vessel schedule and transshipment');
+});
+
+test('about shows credentials', async ({ page }) => {
+  await expect(page.locator('#about')).toContainText('PT Mitra Amanah Internasional');
+  await expect(page.locator('#about [data-todo="nib"]')).toHaveCount(1);
+});
+
+test('footer repeats nav links', async ({ page }) => {
+  expect(await page.locator('footer a[href^="#"]').count()).toBeGreaterThanOrEqual(7);
+});
