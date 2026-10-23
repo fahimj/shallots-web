@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-for (const width of [375, 768, 1024, 1440]) {
-  test(`no horizontal scroll at ${width}px`, async ({ page }) => {
+const PATHS = ['/', '/id/', '/ms/'];
+
+for (const path of PATHS) for (const width of [375, 768, 1024, 1440]) {
+  test(`no horizontal scroll at ${width}px on ${path}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
+    await page.goto(path);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const { scrollWidth, innerWidth } = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
@@ -14,10 +16,10 @@ for (const width of [375, 768, 1024, 1440]) {
   });
 }
 
-for (const width of [375, 1440]) {
-  test(`axe has no serious or critical violations at ${width}px`, async ({ page }) => {
+for (const path of PATHS) for (const width of [375, 1440]) {
+  test(`axe has no serious or critical violations at ${width}px on ${path}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
+    await page.goto(path);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
