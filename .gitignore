@@ -3,3 +3,6 @@ test-results/
 playwright-report/
 resources/
 .superpowers/
+
+# Local Netlify folder
+.netlify
