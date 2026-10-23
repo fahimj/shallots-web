@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { findI18nBlockers, findLaunchBlockers } from './launch-check.mjs';
-import { generateFiles } from './i18n.mjs';
+import { extractStrings, generateFiles } from './i18n.mjs';
 
 const SITE = 'site';
 
@@ -18,12 +18,13 @@ const files = paths.map(p => ({ path: p, content: readFileSync(path.join(SITE, p
 const blockers = findLaunchBlockers(files, (url, page) => existsSync(path.join(SITE, path.dirname(page), decodeURI(url))));
 
 const translations = Object.fromEntries(['id', 'ms'].map(code => [code, JSON.parse(readFileSync(`i18n/${code}.json`, 'utf8'))]));
+const source = readFileSync(path.join(SITE, 'index.html'), 'utf8');
 const generated = generateFiles(
-  readFileSync(path.join(SITE, 'index.html'), 'utf8'),
+  source,
   Object.fromEntries(Object.entries(translations).map(([code, t]) => [code, t.strings])),
 );
 const onDisk = rel => (existsSync(path.join(SITE, rel)) ? readFileSync(path.join(SITE, rel), 'utf8') : null);
-blockers.push(...findI18nBlockers({ translations, generated, onDisk }));
+blockers.push(...findI18nBlockers({ translations, english: extractStrings(source), generated, onDisk }));
 
 if (blockers.length) {
   console.log(`Launch check failed: ${blockers.length} blocker(s)\n`);

@@ -59,10 +59,13 @@ export function findLaunchBlockers(files, exists) {
   return blockers;
 }
 
-export function findI18nBlockers({ translations, generated, onDisk }) {
+export function findI18nBlockers({ translations, english, generated, onDisk }) {
   const blockers = [];
-  for (const [code, { _status }] of Object.entries(translations)) {
+  for (const [code, { _status, source = {} }] of Object.entries(translations)) {
     if (_status !== 'reviewed') blockers.push(`i18n/${code}.json not reviewed by a native speaker (_status: "${_status}")`);
+    for (const [key, text] of Object.entries(english)) {
+      if (source[key] !== text) blockers.push(`i18n/${code}.json "${key}" changed in English since it was translated`);
+    }
   }
   for (const { path, content } of generated) {
     if (onDisk(path) !== content) blockers.push(`site/${path} is out of date — run npm run i18n`);

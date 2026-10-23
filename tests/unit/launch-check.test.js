@@ -86,23 +86,36 @@ test('passes pagePath to exists', () => {
 });
 
 describe('findI18nBlockers', () => {
-  const reviewed = { _status: 'reviewed', strings: {} };
+  const english = { 'hero.title': 'Premium shallots' };
+  const reviewed = { _status: 'reviewed', strings: { 'hero.title': 'Bawang premium' }, source: { 'hero.title': 'Premium shallots' } };
   const generated = [{ path: 'id/index.html', content: 'ID' }, { path: 'sitemap.xml', content: 'SM' }];
   const disk = { 'id/index.html': 'ID', 'sitemap.xml': 'SM' };
   const onDisk = files => p => files[p] ?? null;
+  const run = (overrides = {}) => findI18nBlockers({
+    translations: { id: reviewed, ms: reviewed }, english, generated, onDisk: onDisk(disk), ...overrides,
+  });
 
   test('flags draft translation', () =>
-    expect(findI18nBlockers({ translations: { id: { _status: 'draft', strings: {} }, ms: reviewed }, generated, onDisk: onDisk(disk) }))
+    expect(run({ translations: { id: { ...reviewed, _status: 'draft' }, ms: reviewed } }))
       .toEqual(['i18n/id.json not reviewed by a native speaker (_status: "draft")']));
 
   test('flags stale generated file', () =>
-    expect(findI18nBlockers({ translations: { id: reviewed, ms: reviewed }, generated, onDisk: onDisk({ ...disk, 'id/index.html': 'OLD' }) }))
+    expect(run({ onDisk: onDisk({ ...disk, 'id/index.html': 'OLD' }) }))
       .toEqual(['site/id/index.html is out of date — run npm run i18n']));
 
   test('flags missing generated file', () =>
-    expect(findI18nBlockers({ translations: { id: reviewed, ms: reviewed }, generated, onDisk: onDisk({ 'sitemap.xml': 'SM' }) }))
+    expect(run({ onDisk: onDisk({ 'sitemap.xml': 'SM' }) }))
       .toEqual(['site/id/index.html is out of date — run npm run i18n']));
 
-  test('passes reviewed and up-to-date', () =>
-    expect(findI18nBlockers({ translations: { id: reviewed, ms: reviewed }, generated, onDisk: onDisk(disk) })).toEqual([]));
+  test('flags a key whose English changed since it was translated', () =>
+    expect(run({ english: { 'hero.title': 'Premium Bima shallots' } })).toEqual([
+      'i18n/id.json "hero.title" changed in English since it was translated',
+      'i18n/ms.json "hero.title" changed in English since it was translated',
+    ]));
+
+  test('flags a key with no recorded English source', () =>
+    expect(run({ translations: { id: { ...reviewed, source: {} }, ms: reviewed } }))
+      .toEqual(['i18n/id.json "hero.title" changed in English since it was translated']));
+
+  test('passes reviewed and up-to-date', () => expect(run()).toEqual([]));
 });
