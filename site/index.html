@@ -628,25 +628,25 @@
             <div class="field">
               <label for="rfq-grade">Grade</label>
               <select id="rfq-grade" name="grade">
-                <option>Grade A</option>
-                <option>Grade Super</option>
-                <option>Mixed</option>
+                <option value="Grade A">Grade A</option>
+                <option value="Grade Super">Grade Super</option>
+                <option value="Mixed">Mixed</option>
               </select>
             </div>
             <div class="field">
               <label for="rfq-volume">Volume</label>
               <select id="rfq-volume" name="volume">
-                <option>Trial 1×20ft</option>
-                <option>1×40ft</option>
-                <option>Recurring monthly contract</option>
-                <option>Other</option>
+                <option value="Trial 1×20ft">Trial 1×20ft</option>
+                <option value="1×40ft">1×40ft</option>
+                <option value="Recurring monthly contract">Recurring monthly contract</option>
+                <option value="Other">Other</option>
               </select>
             </div>
             <div class="field">
               <label for="rfq-incoterm">Incoterm</label>
               <select id="rfq-incoterm" name="incoterm">
-                <option>FOB Tanjung Emas</option>
-                <option>CIF</option>
+                <option value="FOB Tanjung Emas">FOB Tanjung Emas</option>
+                <option value="CIF">CIF</option>
               </select>
             </div>
               </div>
@@ -663,6 +663,7 @@
                 <label for="rfq-gotcha">Leave this field empty</label>
                 <input id="rfq-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
               </div>
+              <input type="hidden" name="language" value="en">
               <button class="btn btn-primary" type="submit">Send request</button>
             </form>
 

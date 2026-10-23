@@ -1,22 +1,22 @@
 import { buildWhatsAppUrl, formatRfqMessage } from './whatsapp.js';
+import { STRINGS } from './strings.js';
 
-const FIELDS = ['name', 'company', 'email', 'phone', 'destination', 'grade', 'volume', 'incoterm', 'notes', 'consent', '_gotcha'];
+const FIELDS = ['name', 'company', 'email', 'phone', 'destination', 'grade', 'volume', 'incoterm', 'notes', 'consent', 'language', '_gotcha'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const SEND_ERROR = "We couldn't send your request. Please try again, or send it to us on WhatsApp.";
 
-export function validateRfq(data) {
+export function validateRfq(data, messages = STRINGS.en.errors) {
   const errors = {};
-  if (!data.name?.trim()) errors.name = 'Please enter your name.';
-  if (!data.company?.trim()) errors.company = 'Please enter your company name.';
-  if (!EMAIL_RE.test(data.email?.trim() ?? '')) errors.email = 'Please enter a valid business email.';
+  if (!data.name?.trim()) errors.name = messages.name;
+  if (!data.company?.trim()) errors.company = messages.company;
+  if (!EMAIL_RE.test(data.email?.trim() ?? '')) errors.email = messages.email;
 
   const phone = (data.phone ?? '').trim();
   if (!/^\+\d{8,15}$/.test(phone.replace(/[\s\-()]/g, ''))) {
-    errors.phone = 'Please include your country code, e.g. +60 12 345 6789.';
+    errors.phone = messages.phone;
   }
 
-  if (!data.destination?.trim()) errors.destination = 'Please enter your destination port.';
-  if (!data.consent) errors.consent = 'Please confirm we may contact you.';
+  if (!data.destination?.trim()) errors.destination = messages.destination;
+  if (!data.consent) errors.consent = messages.consent;
   return errors;
 }
 
@@ -30,7 +30,7 @@ export function readRfqForm(form) {
   return data;
 }
 
-export async function submitRfq(data, { endpoint, fetchImpl = fetch, timeoutMs = 20_000 }) {
+export async function submitRfq(data, { endpoint, fetchImpl = fetch, timeoutMs = 20_000, sendError = STRINGS.en.sendError }) {
   if (data._gotcha) return { ok: true };
 
   const { _gotcha, ...fields } = data;
@@ -53,17 +53,17 @@ export async function submitRfq(data, { endpoint, fetchImpl = fetch, timeoutMs =
       }),
       timeout,
     ]);
-    return res.ok ? { ok: true } : { ok: false, error: SEND_ERROR };
+    return res.ok ? { ok: true } : { ok: false, error: sendError };
   } catch {
-    return { ok: false, error: SEND_ERROR };
+    return { ok: false, error: sendError };
   } finally {
     clearTimeout(timer);
   }
 }
 
-function whatsAppHref(number, data) {
+function whatsAppHref(number, data, labels) {
   try {
-    return buildWhatsAppUrl(number, formatRfqMessage(data));
+    return buildWhatsAppUrl(number, formatRfqMessage(data, labels));
   } catch {
     return null;
   }
@@ -74,7 +74,7 @@ function setWhatsAppLink(link, href) {
   if (href) link.href = href;
 }
 
-export function initRfqForm(form, { whatsappNumber, fetchImpl, timeoutMs }) {
+export function initRfqForm(form, { whatsappNumber, fetchImpl, timeoutMs, strings = STRINGS.en }) {
   // Native validation stays on for visitors without JS.
   form.noValidate = true;
   const button = form.querySelector('button[type=submit]');
@@ -106,20 +106,20 @@ export function initRfqForm(form, { whatsappNumber, fetchImpl, timeoutMs }) {
     if (sending) return;
 
     const data = readRfqForm(form);
-    const errors = validateRfq(data);
+    const errors = validateRfq(data, strings.errors);
     showErrors(errors);
     if (Object.keys(errors).length) return;
 
     sending = true;
     button.disabled = true;
-    button.textContent = 'Sending…';
+    button.textContent = strings.sending;
     failure.hidden = true;
 
-    const options = { endpoint: form.action };
+    const options = { endpoint: form.action, sendError: strings.sendError };
     if (fetchImpl) options.fetchImpl = fetchImpl;
     if (timeoutMs) options.timeoutMs = timeoutMs;
     const result = await submitRfq(data, options);
-    const waHref = whatsAppHref(whatsappNumber, data);
+    const waHref = whatsAppHref(whatsappNumber, data, strings.whatsapp);
 
     sending = false;
     button.disabled = false;

@@ -1,3 +1,5 @@
+import { STRINGS } from './strings.js';
+
 export function buildWhatsAppUrl(number, message) {
   const digits = String(number).replace(/\D/g, '');
   if (digits.startsWith('0') || digits.length < 8 || digits.length > 15) {
@@ -7,19 +9,19 @@ export function buildWhatsAppUrl(number, message) {
   return message ? `${url}?text=${encodeURIComponent(message)}` : url;
 }
 
-export function formatRfqMessage(data) {
+export function formatRfqMessage(data, labels = STRINGS.en.whatsapp) {
   const lines = [
-    'Hello Amanah Indo Trade, I would like a quotation.',
-    `Name: ${data.name}`,
-    `Company: ${data.company}`,
-    `Email: ${data.email}`,
-    `Phone: ${data.phone}`,
-    `Destination: ${data.destination}`,
-    `Grade: ${data.grade}`,
-    `Volume: ${data.volume}`,
-    `Incoterm: ${data.incoterm}`,
+    labels.intro,
+    `${labels.name}: ${data.name}`,
+    `${labels.company}: ${data.company}`,
+    `${labels.email}: ${data.email}`,
+    `${labels.phone}: ${data.phone}`,
+    `${labels.destination}: ${data.destination}`,
+    `${labels.grade}: ${data.grade}`,
+    `${labels.volume}: ${data.volume}`,
+    `${labels.incoterm}: ${data.incoterm}`,
   ];
   const notes = (data.notes ?? '').trim();
-  if (notes) lines.push(`Notes: ${notes}`);
+  if (notes) lines.push(`${labels.notes}: ${notes}`);
   return lines.join('\n');
 }

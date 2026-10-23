@@ -1,5 +1,6 @@
 import { test, expect, vi, beforeEach, describe } from 'vitest';
 import { validateRfq, readRfqForm, submitRfq, initRfqForm } from '../../site/js/rfq.js';
+import { STRINGS } from '../../site/js/strings.js';
 
 const valid = {
   name: 'Tan', company: 'Selayang Fresh', email: 'tan@selayang.my', phone: '+60 12-345 6789',
@@ -200,5 +201,34 @@ describe('review fixes', () => {
     expect(form.noValidate).toBe(false);
     initRfqForm(form, { whatsappNumber: '6281200000000' });
     expect(form.noValidate).toBe(true);
+  });
+});
+
+describe('localized strings', () => {
+  test('validateRfq uses given messages', () =>
+    expect(validateRfq({ ...valid, name: '' }, STRINGS.id.errors).name).toBe(STRINGS.id.errors.name));
+
+  test('submitRfq returns given sendError on failure', async () => {
+    const r = await submitRfq(valid, { endpoint: 'x', fetchImpl: async () => ({ ok: false }), sendError: 'GAGAL' });
+    expect(r).toEqual({ ok: false, error: 'GAGAL' });
+  });
+
+  test('readRfqForm includes language', () => {
+    document.body.innerHTML = FORM.replace('<input name="_gotcha">', '<input name="_gotcha"><input type="hidden" name="language" value="ms">');
+    expect(readRfqForm(document.getElementById('rfq')).language).toBe('ms');
+  });
+
+  test('initRfqForm shows errors and sending label in the given language', () => {
+    document.body.innerHTML = FORM;
+    const form = document.getElementById('rfq');
+    initRfqForm(form, { whatsappNumber: '6281200000000', fetchImpl: () => new Promise(() => {}), strings: STRINGS.ms });
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    expect(document.getElementById('name-error').textContent).toBe(STRINGS.ms.errors.name);
+    for (const [k, v] of Object.entries(valid)) {
+      const el = form.elements[k];
+      if (el) { if (el.type === 'checkbox') el.checked = v; else el.value = v; }
+    }
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    expect(form.querySelector('button[type=submit]').textContent).toBe(STRINGS.ms.sending);
   });
 });
