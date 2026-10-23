@@ -21,11 +21,42 @@ figcaption { margin-top: 8px; font-size: .85rem; color: var(--c-muted); }
 /* Hero */
 .hero {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   color: var(--c-white);
-  background: var(--c-charcoal-2);
+  background: var(--c-charcoal);
   padding-block: 48px;
 }
-.hero-inner { display: grid; gap: 28px; }
+.hero-inner { position: relative; z-index: 1; display: grid; gap: 28px; }
+
+/* Decorative atmosphere: photo (::before) under a contrast overlay (::after). */
+.hero-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero-bg::before,
+.hero-bg::after { content: ""; position: absolute; inset: 0; }
+.hero-bg::before {
+  background: url("../assets/media/warehouse-curing-pile-480.jpg") center 40% / cover no-repeat;
+  background-image: image-set(
+    url("../assets/media/warehouse-curing-pile-480.avif") type("image/avif"),
+    url("../assets/media/warehouse-curing-pile-480.webp") type("image/webp"),
+    url("../assets/media/warehouse-curing-pile-480.jpg") type("image/jpeg"));
+  opacity: 0.45;
+  filter: grayscale(25%);
+}
+.hero-bg::after {
+  background:
+    radial-gradient(circle at 80% 40%, rgba(159, 18, 57, 0.22), transparent 70%),
+    linear-gradient(to bottom, rgba(24, 24, 27, 0.90), rgba(24, 24, 27, 0.74));
+}
+
+@media (min-width: 640px) {
+  .hero-bg::before {
+    background-image: url("../assets/media/warehouse-curing-pile-900.jpg");
+    background-image: image-set(
+      url("../assets/media/warehouse-curing-pile-900.avif") type("image/avif"),
+      url("../assets/media/warehouse-curing-pile-900.webp") type("image/webp"),
+      url("../assets/media/warehouse-curing-pile-900.jpg") type("image/jpeg"));
+  }
+}
 .hero h1 { font-size: clamp(2rem, 5vw, 3.25rem); }
 .hero-tag { color: #fda4af; }
 .hero-lede { font-size: 1.1rem; color: #e7e5e4; max-width: 60ch; }
@@ -41,29 +72,23 @@ figcaption { margin-top: 8px; font-size: .85rem; color: var(--c-muted); }
   color: var(--c-text);
 }
 
-/* Below 1024px the photo sits behind the copy under a dark overlay. */
+/* Below 1024px the photo leads as a wide band so the product shows on the first screen. */
 @media (max-width: 1023.98px) {
-  .hero-copy { position: relative; z-index: 1; }
-  .hero-media {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 100%;
-    max-height: 640px;
-    overflow: hidden;
-  }
-  .hero-media::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(24, 24, 27, .78), rgba(24, 24, 27, .92) 70%, var(--c-charcoal-2));
-  }
-  .hero-media picture, .hero-media img { height: 100%; }
-  .hero-media img { object-fit: cover; border-radius: 0; }
-  .hero-badges { position: relative; z-index: 1; }
+  .hero { padding-block: 24px 40px; }
+  .hero-inner { gap: 24px; }
+  .hero-media { order: -1; }
+  .hero-media img { aspect-ratio: 16 / 9; object-fit: cover; }
+  .hero-badges { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero-badges .badge { padding: 10px 12px; }
 }
 
 @media (min-width: 1024px) {
   .hero { padding-block: 72px; }
+  .hero-bg::after {
+    background:
+      radial-gradient(circle at 75% 45%, rgba(159, 18, 57, 0.22), transparent 70%),
+      linear-gradient(to right, rgba(24, 24, 27, 0.92) 35%, rgba(24, 24, 27, 0.55));
+  }
   .hero-inner { grid-template-columns: 1fr minmax(0, 560px); align-items: center; gap: 48px; }
   .hero-badges { grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); }
 }
@@ -112,16 +137,22 @@ figcaption { margin-top: 8px; font-size: .85rem; color: var(--c-muted); }
 .logistics-grid { display: grid; gap: 20px; }
 @media (min-width: 768px) { .logistics-grid { grid-template-columns: 1fr 1fr; } }
 
-.media-row { display: grid; gap: 16px; margin-top: 32px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.media-row img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
-
-/* Gallery */
+/* Gallery: one group per stage; each group fills a single row on desktop. */
+.gallery-group + .gallery-group { margin-top: 40px; }
+.gallery-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.1rem;
+  margin-bottom: 14px;
+}
+.gallery-group h3::after { content: ''; flex: 1; height: 1px; background: var(--c-border); }
 .gallery-grid {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
 }
-@media (min-width: 640px) { .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+@media (min-width: 640px) { .gallery-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
 .g-item a { display: block; border-radius: var(--radius); overflow: hidden; }
 .g-item img, .g-item video { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
 .g-item a img { transition: transform .3s; }

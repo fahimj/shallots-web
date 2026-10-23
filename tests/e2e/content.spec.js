@@ -22,6 +22,14 @@ test('hero image is eager and prioritised', async ({ page }) => {
   expect(await img.getAttribute('loading')).not.toBe('lazy');
 });
 
+test('hero background photo is decorative CSS, not an img', async ({ page }) => {
+  await expect(page.locator('.hero img')).toHaveCount(1);
+  const bg = page.locator('.hero .hero-bg');
+  await expect(bg).toHaveAttribute('aria-hidden', 'true');
+  const image = await bg.evaluate(el => getComputedStyle(el, '::before').backgroundImage);
+  expect(image).toContain('warehouse-curing-pile');
+});
+
 test('quality section has 4 steps, two tagged as inspection points', async ({ page }) => {
   await expect(page.locator('#quality .step')).toHaveCount(4);
   expect(await page.locator('#quality .step-tag').allTextContents()).toEqual(['Inspection Point 1', 'Inspection Point 2']);
