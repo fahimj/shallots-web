@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 const PATHS = ['/', '/id/', '/ms/'];
 
-for (const path of PATHS) for (const width of [375, 768, 1024, 1440]) {
+for (const path of PATHS) for (const width of [320, 375, 768, 1024, 1440]) {
   test(`no horizontal scroll at ${width}px on ${path}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(path);
@@ -13,6 +13,22 @@ for (const path of PATHS) for (const width of [375, 768, 1024, 1440]) {
       innerWidth: window.innerWidth,
     }));
     expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+}
+
+for (const path of PATHS) for (const width of [320, 375, 390]) {
+  test(`mobile header fits at ${width}px on ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(path);
+    const toggle = await page.locator('.nav-toggle').boundingBox();
+    expect(toggle.x + toggle.width).toBeLessThanOrEqual(width);
+    const brand = page.locator('.site-header .brand-name');
+    const { height, lineHeight } = await brand.evaluate(el => ({
+      height: el.getBoundingClientRect().height,
+      lineHeight: parseFloat(getComputedStyle(el).lineHeight),
+    }));
+    expect(height).toBeLessThan(lineHeight * 1.5);
+    await expect(page.locator('.lang-switch')).toBeVisible();
   });
 }
 

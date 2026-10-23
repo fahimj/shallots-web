@@ -131,8 +131,16 @@
 @media (max-width: 479.98px) {
   .brand-sub { display: none; }
   .brand-name { font-size: .9rem; }
-  .header-cta { padding: 8px 12px; }
+  .js .header-inner { gap: 8px; }
+  .brand-name { font-size: .8rem; letter-spacing: .02em; white-space: nowrap; }
   .lang-switch a { padding-inline: 4px; }
+  /* Icon-only: the text stays as the accessible name. */
+  .site-header .header-cta { width: 40px; padding: 0; gap: 0; justify-content: center; font-size: 0; }
+}
+
+/* The hero's WhatsApp button sits directly below on the smallest phones. */
+@media (max-width: 359.98px) {
+  .site-header .header-cta { display: none; }
 }
 
 /* Buttons */
