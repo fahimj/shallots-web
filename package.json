@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "serve": "serve site -l 4173",
     "media": "node scripts/build-media.mjs",
-    "check:launch": "node scripts/check-launch.mjs"
+    "check:launch": "node scripts/check-launch.mjs",
+    "i18n": "node scripts/build-i18n.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
