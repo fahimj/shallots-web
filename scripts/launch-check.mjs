@@ -46,7 +46,7 @@ export function findLaunchBlockers(files, exists) {
   for (const { path, content } of files.filter(f => f.path.endsWith('.html'))) {
     const { document } = new JSDOM(content).window;
     for (const url of localUrls(document)) {
-      if (!exists(url)) blockers.push(`${path} missing asset ${url}`);
+      if (!exists(url, path)) blockers.push(`${path} missing asset ${url}`);
     }
     // The lightbox image is filled by JS when a photo is opened.
     for (const img of document.querySelectorAll('img:not(.lightbox-img)')) {
@@ -56,5 +56,16 @@ export function findLaunchBlockers(files, exists) {
     }
   }
 
+  return blockers;
+}
+
+export function findI18nBlockers({ translations, generated, onDisk }) {
+  const blockers = [];
+  for (const [code, { _status }] of Object.entries(translations)) {
+    if (_status !== 'reviewed') blockers.push(`i18n/${code}.json not reviewed by a native speaker (_status: "${_status}")`);
+  }
+  for (const { path, content } of generated) {
+    if (onDisk(path) !== content) blockers.push(`site/${path} is out of date — run npm run i18n`);
+  }
   return blockers;
 }

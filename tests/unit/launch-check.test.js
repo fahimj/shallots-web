@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { test, expect } from 'vitest';
-import { findLaunchBlockers } from '../../scripts/launch-check.mjs';
+import { test, expect, describe } from 'vitest';
+import { findLaunchBlockers, findI18nBlockers } from '../../scripts/launch-check.mjs';
 
 const all = () => true;
 
@@ -74,4 +74,35 @@ test('flags wa.me links that do not match WHATSAPP_NUMBER', () => {
   const html = '<a href="https://wa.me/6281111111111?text=x">a</a>\n<a href="https://wa.me/6281222222222">b</a>';
   expect(findLaunchBlockers([config('6281222222222'), { path: 'index.html', content: html }], all))
     .toEqual(['index.html:1 WhatsApp link does not match WHATSAPP_NUMBER']);
+});
+
+test('passes pagePath to exists', () => {
+  const calls = [];
+  findLaunchBlockers([{ path: 'id/index.html', content: '<link rel="stylesheet" href="../css/x.css">' }], (url, page) => {
+    calls.push([url, page]);
+    return true;
+  });
+  expect(calls).toEqual([['../css/x.css', 'id/index.html']]);
+});
+
+describe('findI18nBlockers', () => {
+  const reviewed = { _status: 'reviewed', strings: {} };
+  const generated = [{ path: 'id/index.html', content: 'ID' }, { path: 'sitemap.xml', content: 'SM' }];
+  const disk = { 'id/index.html': 'ID', 'sitemap.xml': 'SM' };
+  const onDisk = files => p => files[p] ?? null;
+
+  test('flags draft translation', () =>
+    expect(findI18nBlockers({ translations: { id: { _status: 'draft', strings: {} }, ms: reviewed }, generated, onDisk: onDisk(disk) }))
+      .toEqual(['i18n/id.json not reviewed by a native speaker (_status: "draft")']));
+
+  test('flags stale generated file', () =>
+    expect(findI18nBlockers({ translations: { id: reviewed, ms: reviewed }, generated, onDisk: onDisk({ ...disk, 'id/index.html': 'OLD' }) }))
+      .toEqual(['site/id/index.html is out of date — run npm run i18n']));
+
+  test('flags missing generated file', () =>
+    expect(findI18nBlockers({ translations: { id: reviewed, ms: reviewed }, generated, onDisk: onDisk({ 'sitemap.xml': 'SM' }) }))
+      .toEqual(['site/id/index.html is out of date — run npm run i18n']));
+
+  test('passes reviewed and up-to-date', () =>
+    expect(findI18nBlockers({ translations: { id: reviewed, ms: reviewed }, generated, onDisk: onDisk(disk) })).toEqual([]));
 });
