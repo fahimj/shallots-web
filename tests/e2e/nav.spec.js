@@ -54,3 +54,11 @@ test('header fits on one row at 375px', async ({ page }) => {
   await page.goto('/shallots/');
   expect(await page.locator('.site-header').evaluate(h => h.offsetHeight)).toBeLessThanOrEqual(72);
 });
+
+for (const path of ['/', '/shallots/']) test(`header and footer show the company mark on ${path}`, async ({ page }) => {
+  await page.goto(path);
+  for (const sel of ['.site-header .brand', '.site-footer .brand-name']) {
+    const bg = await page.locator(sel).evaluate(el => getComputedStyle(el, '::before').backgroundImage);
+    expect(bg, sel).toContain('logo-mark.svg');
+  }
+});

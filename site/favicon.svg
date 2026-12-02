@@ -1,5 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#881337"/>
-  <path d="M32 12c-2 6-12 12-12 24a12 12 0 0 0 24 0c0-12-10-18-12-24z" fill="#fda4af"/>
-  <path d="M32 18v30" stroke="#881337" stroke-width="2.5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 -305 1500 1500">
+  <!-- PT Mitra Amanah Internasional mark, redrawn from the raster logo. Front faces lit from the top right. -->
+  <defs>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="860" y1="300" x2="200" y2="840">
+      <stop offset="0" stop-color="#FFCC00"/><stop offset="1" stop-color="#AE8A00"/>
+    </linearGradient>
+    <linearGradient id="f2" gradientUnits="userSpaceOnUse" x1="1120" y1="560" x2="780" y2="840">
+      <stop offset="0" stop-color="#FFCC00"/><stop offset="1" stop-color="#A88600"/>
+    </linearGradient>
+    <linearGradient id="f3" gradientUnits="userSpaceOnUse" x1="1300" y1="760" x2="1200" y2="840">
+      <stop offset="0" stop-color="#FFCC00"/><stop offset="1" stop-color="#A88600"/>
+    </linearGradient>
+  </defs>
+  <g fill="#D4AC00" stroke="#D4AC00" stroke-width="4" stroke-linejoin="round">
+    <path d="M700 48H888L1103 323H930Z"/>
+    <path d="M1037 447H1205L1328 601H1167Z"/>
+    <path d="M1262 712H1418L1528 840H1370Z"/>
+  </g>
+  <path fill="url(#f1)" d="M700 48L930 325L515 840H45Z"/>
+  <path fill="url(#f2)" d="M1037 447L1167 603L985 838H730Z"/>
+  <path fill="url(#f3)" d="M1262 712L1370 840H1172Z"/>
 </svg>

@@ -15,12 +15,25 @@
 }
 
 .brand {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
   color: var(--c-white);
   text-decoration: none;
   margin-right: auto;
 }
+/* The company mark, decorative: the brand name next to it is the link text. */
+.brand::before,
+.site-footer .brand-name::before {
+  content: '';
+  width: 44px;
+  aspect-ratio: 1500 / 810;
+  background: url("../assets/brand/logo-mark.svg") center / contain no-repeat;
+}
+.brand::before { grid-row: 1 / span 2; }
+.brand > * { grid-column: 2; }
+.site-footer .brand-name { display: flex; align-items: center; gap: 10px; }
 .brand-name { font-family: var(--font-head); font-weight: 800; letter-spacing: .04em; }
 .brand-sub { font-size: .7rem; color: #d6d3d1; }
 
@@ -130,6 +143,8 @@
 
 @media (max-width: 479.98px) {
   .brand-sub { display: none; }
+  .brand { column-gap: 6px; }
+  .brand::before { width: 26px; }
   .brand-name { font-size: .9rem; }
   .js .header-inner { gap: 8px; }
   .brand-name { font-size: .8rem; letter-spacing: .02em; white-space: nowrap; }
@@ -141,6 +156,9 @@
 /* The hero's WhatsApp button sits directly below on the smallest phones. */
 @media (max-width: 359.98px) {
   .brand-name { font-size: .72rem; letter-spacing: .01em; }
+  /* No room for the mark at 320px: the name alone keeps the header on one row. */
+  .brand::before { display: none; }
+  .brand { column-gap: 0; }
   .site-header .header-cta { display: none; }
 }
 

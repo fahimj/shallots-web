@@ -15,6 +15,13 @@ test('home JSON-LD is the Organization with both brands, and no Product', async 
   expect(blocks[0].legalName).toBe('PT Mitra Amanah Internasional');
   expect(blocks[0].brand.map(b => b.name)).toEqual(['Mitra Amanah Export', 'Black Cincau']);
   expect(blocks[0].brand[1].url).toBe('https://blackcincau.com/');
+  expect(new URL(blocks[0].logo).pathname).toBe('/assets/brand/logo-512.png');
+});
+
+test('logo, favicon and touch icon are served', async ({ request }) => {
+  for (const path of ['/assets/brand/logo-512.png', '/assets/brand/logo-mark.svg', '/favicon.svg', '/apple-touch-icon.png']) {
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
 });
 
 test.describe('shallots page', () => {
