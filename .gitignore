@@ -6,3 +6,7 @@ resources/
 
 # Local Netlify folder
 .netlify
+
+# Internal planning docs (kept out of the public repo)
+docs/
+.DS_Store
