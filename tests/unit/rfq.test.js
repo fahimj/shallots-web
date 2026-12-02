@@ -4,7 +4,7 @@ import { STRINGS } from '../../site/js/strings.js';
 
 const valid = {
   name: 'Tan', company: 'Selayang Fresh', email: 'tan@selayang.my', phone: '+60 12-345 6789',
-  destination: 'Port Klang', grade: 'Grade A', volume: 'Trial 1×20ft', incoterm: 'FOB Tanjung Emas',
+  destination: 'Port Klang', volume: 'Trial 1×20ft', incoterm: 'FOB Tanjung Emas',
   notes: '', consent: true, _gotcha: '',
 };
 
@@ -45,28 +45,28 @@ describe('submitRfq', () => {
     expect(result).toEqual({ ok: false, error: "We couldn't send your request. Please try again, or send it to us on WhatsApp." });
   });
 
-  test('payload excludes _gotcha and is posted as JSON', async () => {
+  test('payload excludes _gotcha and is posted as a Netlify Forms urlencoded body', async () => {
     const fetchImpl = vi.fn(async () => ({ ok: true }));
     expect(await submitRfq(valid, { endpoint: 'https://e', fetchImpl })).toEqual({ ok: true });
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe('https://e');
     expect(init.method).toBe('POST');
-    expect(init.headers).toMatchObject({ 'Content-Type': 'application/json', Accept: 'application/json' });
-    const body = JSON.parse(init.body);
-    expect(body).not.toHaveProperty('_gotcha');
-    expect(body._subject).toBe('RFQ — Selayang Fresh');
-    expect(body.company).toBe('Selayang Fresh');
+    expect(init.headers).toMatchObject({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams(init.body);
+    expect(body.has('_gotcha')).toBe(false);
+    expect(body.get('form-name')).toBe('rfq');
+    expect(body.get('subject')).toBe('RFQ — Selayang Fresh');
+    expect(body.get('company')).toBe('Selayang Fresh');
   });
 });
 
 const FORM = `
-  <form id="rfq" action="https://formspree.io/f/test" method="POST" novalidate>
+  <form id="rfq" action="/" method="POST" novalidate>
     <input name="name" aria-describedby="name-error"><p id="name-error"></p>
     <input name="company" aria-describedby="company-error"><p id="company-error"></p>
     <input name="email" aria-describedby="email-error"><p id="email-error"></p>
     <input name="phone" aria-describedby="phone-error"><p id="phone-error"></p>
     <input name="destination" aria-describedby="destination-error"><p id="destination-error"></p>
-    <select name="grade"><option>Grade A</option></select>
     <select name="volume"><option>Trial 1×20ft</option></select>
     <select name="incoterm"><option>FOB Tanjung Emas</option></select>
     <textarea name="notes"></textarea>

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => { await page.goto('/'); });
+test.beforeEach(async ({ page }) => { await page.goto('/shallots/'); });
 
 test('hero copy is verbatim', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('Premium Bima Shallots, Inspected Twice Before Export.');
@@ -36,9 +36,8 @@ test('quality section has 4 steps, two tagged as inspection points', async ({ pa
   await expect(page.locator('#quality')).toContainText('Badan Karantina Indonesia (Barantin)');
 });
 
-test('harvest calendar has 12 months and is flagged', async ({ page }) => {
+test('harvest calendar has 12 months', async ({ page }) => {
   await expect(page.locator('#origin [data-month]')).toHaveCount(12);
-  await expect(page.locator('#origin [data-todo="harvest-calendar"]')).toHaveCount(1);
 });
 
 test('all images have alt, width and height', async ({ page }) => {
@@ -50,9 +49,13 @@ test('all images have alt, width and height', async ({ page }) => {
 
 test('spec table has the spec rows in order', async ({ page }) => {
   expect(await page.locator('#specifications th[scope="row"]').allTextContents()).toEqual([
-    'Product', 'Origin', 'Variety', 'Grade A', 'Grade Super', 'Curing', 'Defects', 'Pungency / Aroma',
-    'Packaging', 'Container load', 'Container type & settings', 'Minimum order', 'Samples', 'Payment terms',
+    'Product', 'Origin', 'Variety', 'Grade', 'Bulb size', 'Curing', 'Defects', 'Pungency / Aroma',
+    'Packaging', 'Container load', 'Container type & settings', 'Samples', 'Payment terms',
   ]);
+  await expect(page.locator('#specifications')).toContainText('Single export grade');
+  await expect(page.locator('#specifications')).not.toContainText('Grade A');
+  await expect(page.locator('#specifications')).not.toContainText('Grade Super');
+  await expect(page.locator('#rfq-grade')).toHaveCount(0);
 });
 
 test('no moisture figure shown', async ({ page }) => {
@@ -70,11 +73,19 @@ test('transit times only for confirmed markets', async ({ page }) => {
   await expect(page.locator('#logistics')).toContainText('Estimated sea transit; varies with vessel schedule and transshipment');
 });
 
-test('about shows credentials', async ({ page }) => {
-  await expect(page.locator('#about')).toContainText('PT Mitra Amanah Internasional');
-  await expect(page.locator('#about [data-todo="nib"]')).toHaveCount(1);
+test('footer repeats nav links and links home', async ({ page }) => {
+  expect(await page.locator('footer a[href^="#"]').count()).toBeGreaterThanOrEqual(6);
+  await expect(page.locator('footer a[href="../"]')).toHaveCount(1);
 });
 
-test('footer repeats nav links', async ({ page }) => {
-  expect(await page.locator('footer a[href^="#"]').count()).toBeGreaterThanOrEqual(7);
+test('breadcrumb links back to the homepage', async ({ page }) => {
+  const crumb = page.locator('.breadcrumb');
+  await expect(crumb.locator('[aria-current="page"]')).toHaveText('Bima Shallots');
+  await crumb.locator('a').click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('#products')).toBeVisible();
+});
+
+test('about section lives on the homepage, not here', async ({ page }) => {
+  await expect(page.locator('#about')).toHaveCount(0);
 });

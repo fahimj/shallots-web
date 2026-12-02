@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { STRINGS } from '../../site/js/strings.js';
 
-const PAGES = [['/', 'en'], ['/id/', 'id'], ['/ms/', 'ms']];
+const LANGS = [['', 'en'], ['id/', 'id'], ['ms/', 'ms']];
+const PAGES = ['', 'shallots/'];
 
 async function fillValid(page) {
   await page.fill('#rfq-name', 'Tan Wei');
@@ -12,17 +13,18 @@ async function fillValid(page) {
   await page.check('#rfq-consent');
 }
 
-test('each language has its own title', async ({ page }) => {
+for (const pg of PAGES) test(`each language has its own title on /${pg}`, async ({ page }) => {
   const titles = [];
-  for (const [path] of PAGES) {
-    await page.goto(path);
+  for (const [dir] of LANGS) {
+    await page.goto(`/${dir}${pg}`);
     titles.push(await page.title());
   }
   expect(new Set(titles).size).toBe(3);
 });
 
-for (const [path, lang] of PAGES) {
-  test.describe(lang, () => {
+for (const pg of PAGES) for (const [dir, lang] of LANGS) {
+  const path = `/${dir}${pg}`;
+  test.describe(path, () => {
     test(`${lang} html lang and non-empty title`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
@@ -31,7 +33,7 @@ for (const [path, lang] of PAGES) {
 
     test(`${lang} no failed requests`, async ({ page }) => {
       const failures = [];
-      const external = url => /fonts\.g|formspree|wa\.me/.test(url);
+      const external = url => /fonts\.g|wa\.me/.test(url);
       page.on('response', res => { if (res.status() >= 400 && !external(res.url())) failures.push(`${res.status()} ${res.url()}`); });
       page.on('requestfailed', req => { if (!external(req.url())) failures.push(`failed ${req.url()}`); });
       await page.goto(path, { waitUntil: 'networkidle' });
@@ -46,7 +48,7 @@ for (const [path, lang] of PAGES) {
       expect(new URL(canonical).pathname).toBe(path);
       const alternates = await page.locator('link[rel=alternate][hreflang]').evaluateAll(ls =>
         ls.map(l => [l.getAttribute('hreflang'), new URL(l.href).pathname]));
-      expect(alternates).toEqual([['en', '/'], ['id', '/id/'], ['ms', '/ms/'], ['x-default', '/']]);
+      expect(alternates).toEqual([['en', `/${pg}`], ['id', `/id/${pg}`], ['ms', `/ms/${pg}`], ['x-default', `/${pg}`]]);
     });
 
     test(`${lang} meta description 120–160 chars`, async ({ page }) => {
@@ -56,26 +58,29 @@ for (const [path, lang] of PAGES) {
       expect(description.length).toBeLessThanOrEqual(160);
     });
 
-    test(`${lang} RFQ validation in page language`, async ({ page }) => {
+    if (pg === 'shallots/') test(`${lang} RFQ validation in page language`, async ({ page }) => {
       await page.goto(path);
       await page.click('#rfq button[type=submit]');
       await expect(page.locator('#name-error')).toHaveText(STRINGS[lang].errors.name);
     });
 
-    test(`${lang} RFQ sends English values and language`, async ({ page }) => {
+    if (pg === 'shallots/') test(`${lang} RFQ sends English values and language`, async ({ page }) => {
       let body;
-      await page.route('https://formspree.io/**', route => {
-        body = route.request().postDataJSON();
-        return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+      await page.route(url => url.pathname === '/', route => {
+        if (route.request().method() !== 'POST') return route.continue();
+        body = new URLSearchParams(route.request().postData());
+        return route.fulfill({ status: 200, contentType: 'text/html', body: 'ok' });
       });
       await page.goto(path);
       await fillValid(page);
       await page.click('#rfq button[type=submit]');
       const success = page.locator('#rfq-success');
       await expect(success).toBeVisible();
-      expect(body.grade).toBe('Grade A');
-      expect(body.volume).toBe('Trial 1×20ft');
-      expect(body.language).toBe(lang);
+      expect(body.has('grade')).toBe(false);
+      expect(body.get('form-name')).toBe('rfq');
+      expect(body.get('incoterm')).toBe('FOB Tanjung Emas');
+      expect(body.get('volume')).toBe('Trial 1×20ft');
+      expect(body.get('language')).toBe(lang);
       const text = new URL(await success.locator('a.btn-wa').getAttribute('href')).searchParams.get('text');
       expect(text.startsWith(STRINGS[lang].whatsapp.intro)).toBe(true);
     });
@@ -85,10 +90,10 @@ for (const [path, lang] of PAGES) {
       const current = page.locator('.lang-switch a[aria-current="page"]');
       await expect(current).toHaveCount(1);
       await expect(current).toHaveAttribute('hreflang', lang);
-      const target = PAGES.find(([, l]) => l !== lang);
-      await page.click(`.lang-switch a[hreflang="${target[1]}"]`);
-      await expect(page).toHaveURL(new RegExp(`${target[0].replace(/\//g, '\\/')}$`));
-      await expect(page.locator('html')).toHaveAttribute('lang', target[1]);
+      const [targetDir, targetLang] = LANGS.find(([, l]) => l !== lang);
+      await page.click(`.lang-switch a[hreflang="${targetLang}"]`);
+      expect(new URL(page.url()).pathname).toBe(`/${targetDir}${pg}`);
+      await expect(page.locator('html')).toHaveAttribute('lang', targetLang);
     });
 
     test(`${lang} in-page nav stays on the same page`, async ({ page }) => {

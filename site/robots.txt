@@ -1,5 +1,4 @@
-# TODO: confirm domain
 User-agent: *
 Allow: /
 
-Sitemap: https://example.com/sitemap.xml
+Sitemap: https://mitraamanahexport.com/sitemap.xml

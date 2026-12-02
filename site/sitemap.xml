@@ -1,24 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://example.com/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://example.com/id/"/>
-    <xhtml:link rel="alternate" hreflang="ms" href="https://example.com/ms/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/"/>
+    <loc>https://mitraamanahexport.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mitraamanahexport.com/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://mitraamanahexport.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://mitraamanahexport.com/ms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mitraamanahexport.com/"/>
   </url>
   <url>
-    <loc>https://example.com/id/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://example.com/id/"/>
-    <xhtml:link rel="alternate" hreflang="ms" href="https://example.com/ms/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/"/>
+    <loc>https://mitraamanahexport.com/id/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mitraamanahexport.com/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://mitraamanahexport.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://mitraamanahexport.com/ms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mitraamanahexport.com/"/>
   </url>
   <url>
-    <loc>https://example.com/ms/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://example.com/id/"/>
-    <xhtml:link rel="alternate" hreflang="ms" href="https://example.com/ms/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/"/>
+    <loc>https://mitraamanahexport.com/ms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mitraamanahexport.com/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://mitraamanahexport.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://mitraamanahexport.com/ms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mitraamanahexport.com/"/>
+  </url>
+  <url>
+    <loc>https://mitraamanahexport.com/shallots/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mitraamanahexport.com/shallots/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://mitraamanahexport.com/id/shallots/"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://mitraamanahexport.com/ms/shallots/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mitraamanahexport.com/shallots/"/>
+  </url>
+  <url>
+    <loc>https://mitraamanahexport.com/id/shallots/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mitraamanahexport.com/shallots/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://mitraamanahexport.com/id/shallots/"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://mitraamanahexport.com/ms/shallots/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mitraamanahexport.com/shallots/"/>
+  </url>
+  <url>
+    <loc>https://mitraamanahexport.com/ms/shallots/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mitraamanahexport.com/shallots/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://mitraamanahexport.com/id/shallots/"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://mitraamanahexport.com/ms/shallots/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mitraamanahexport.com/shallots/"/>
   </url>
 </urlset>

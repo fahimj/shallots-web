@@ -38,6 +38,13 @@ test('ignores external, anchor, mailto, tel links', () => {
   expect(findLaunchBlockers([{ path: 'index.html', content: html }], () => false)).toEqual([]);
 });
 
+test('checks page links without their #fragment', () => {
+  const html = '<a href="shallots/#contact">q</a>';
+  const seen = [];
+  expect(findLaunchBlockers([{ path: 'index.html', content: html }], url => { seen.push(url); return true; })).toEqual([]);
+  expect(seen).toEqual(['shallots/']);
+});
+
 test('flags img without height', () => {
   const html = '<img alt="a" width="1" src="a.jpg">';
   expect(findLaunchBlockers([{ path: 'index.html', content: html }], all)).toEqual(['index.html img missing height (a.jpg)']);

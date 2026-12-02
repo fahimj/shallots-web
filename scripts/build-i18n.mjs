@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { extractStrings, generateFiles } from './i18n.mjs';
+import { PAGES, extractAll, generateFiles } from './i18n.mjs';
 
 const SITE = 'site';
 const I18N = 'i18n';
@@ -8,8 +8,8 @@ const I18N = 'i18n';
 const sorted = obj => Object.fromEntries(Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)));
 const writeJson = (file, data) => writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
 
-const source = readFileSync(path.join(SITE, 'index.html'), 'utf8');
-const english = sorted(extractStrings(source));
+const sources = Object.fromEntries(PAGES.map(page => [page, readFileSync(path.join(SITE, page, 'index.html'), 'utf8')]));
+const english = sorted(extractAll(sources));
 mkdirSync(I18N, { recursive: true });
 writeJson(path.join(I18N, 'en.json'), { _status: 'source', strings: english });
 
@@ -28,7 +28,7 @@ for (const code of ['id', 'ms']) {
   translations[code] = translation.strings;
 }
 
-for (const { path: rel, content } of generateFiles(source, translations)) {
+for (const { path: rel, content } of generateFiles(sources, translations)) {
   const out = path.join(SITE, rel);
   mkdirSync(path.dirname(out), { recursive: true });
   writeFileSync(out, content);

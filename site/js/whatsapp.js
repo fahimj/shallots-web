@@ -10,17 +10,17 @@ export function buildWhatsAppUrl(number, message) {
 }
 
 export function formatRfqMessage(data, labels = STRINGS.en.whatsapp) {
-  const lines = [
-    labels.intro,
+  const lines = [labels.intro];
+  if (data.product) lines.push(`${labels.product}: ${data.product}`);
+  lines.push(
     `${labels.name}: ${data.name}`,
     `${labels.company}: ${data.company}`,
     `${labels.email}: ${data.email}`,
     `${labels.phone}: ${data.phone}`,
     `${labels.destination}: ${data.destination}`,
-    `${labels.grade}: ${data.grade}`,
     `${labels.volume}: ${data.volume}`,
     `${labels.incoterm}: ${data.incoterm}`,
-  ];
+  );
   const notes = (data.notes ?? '').trim();
   if (notes) lines.push(`${labels.notes}: ${notes}`);
   return lines.join('\n');

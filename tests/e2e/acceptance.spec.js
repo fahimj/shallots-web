@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const PATHS = ['/', '/id/', '/ms/'];
+const PATHS = ['/', '/id/', '/ms/', '/shallots/', '/id/shallots/', '/ms/shallots/'];
 
 for (const path of PATHS) for (const width of [320, 375, 768, 1024, 1440]) {
   test(`no horizontal scroll at ${width}px on ${path}`, async ({ page }) => {
@@ -47,19 +47,19 @@ for (const path of PATHS) for (const width of [375, 1440]) {
   });
 }
 
-test('initial page weight under 1.5 MB', async ({ page }) => {
+for (const path of ['/', '/shallots/']) test(`initial page weight under 1.5 MB on ${path}`, async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   let total = 0;
   page.on('response', async res => {
     try { total += (await res.body()).length; } catch { /* redirects have no body */ }
   });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(path, { waitUntil: 'networkidle' });
   expect(total).toBeLessThan(1.5 * 1024 * 1024);
 });
 
 test('keyboard can reach the RFQ submit button', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/shallots/');
   let reached = false;
   for (let i = 0; i < 120 && !reached; i++) {
     await page.keyboard.press('Tab');

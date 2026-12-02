@@ -1,7 +1,9 @@
 import { buildWhatsAppUrl, formatRfqMessage } from './whatsapp.js';
 import { STRINGS } from './strings.js';
 
-const FIELDS = ['name', 'company', 'email', 'phone', 'destination', 'grade', 'volume', 'incoterm', 'notes', 'consent', 'language', '_gotcha'];
+const FIELDS = ['name', 'company', 'email', 'phone', 'destination', 'product', 'volume', 'incoterm', 'notes', 'consent', 'language', '_gotcha'];
+// Netlify Forms matches submissions to the form declared in the HTML by this name.
+const FORM_NAME = 'rfq';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function validateRfq(data, messages = STRINGS.en.errors) {
@@ -47,8 +49,8 @@ export async function submitRfq(data, { endpoint, fetchImpl = fetch, timeoutMs =
     const res = await Promise.race([
       fetchImpl(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ ...fields, _subject: `RFQ — ${data.company}` }),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ 'form-name': FORM_NAME, ...fields, subject: `RFQ — ${data.company}` }).toString(),
         signal: controller.signal,
       }),
       timeout,

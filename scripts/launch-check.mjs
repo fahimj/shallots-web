@@ -15,7 +15,8 @@ function localUrls(document) {
       urls.push(candidate.trim().split(/\s+/)[0]);
     }
   }
-  return [...new Set(urls.filter(u => u && !EXTERNAL.test(u)))];
+  // Only the file matters for existence: drop #fragments and ?queries.
+  return [...new Set(urls.filter(u => u && !EXTERNAL.test(u)).map(u => u.split(/[?#]/)[0]).filter(Boolean))];
 }
 
 function whatsappNumber(files) {

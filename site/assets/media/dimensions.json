@@ -7,13 +7,12 @@
       720
     ]
   },
-  "hero-bamboo-bunch": {
-    "width": 963,
-    "height": 600,
+  "hero-dispatch-truck": {
+    "width": 720,
+    "height": 450,
     "widths": [
       480,
-      960,
-      963
+      720
     ]
   },
   "curing-hanging-bunches": {
@@ -46,6 +45,30 @@
     "widths": [
       480,
       714
+    ]
+  },
+  "size-caliper-closeup": {
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "size-caliper-bunch": {
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "curing-bunch-floor": {
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      480,
+      960
     ]
   },
   "packing-white-mesh": {
@@ -154,6 +177,15 @@
     "height": 850,
     "widths": [
       478
+    ]
+  },
+  "cincau-drying-field": {
+    "width": 1600,
+    "height": 1600,
+    "widths": [
+      480,
+      960,
+      1600
     ]
   }
 }

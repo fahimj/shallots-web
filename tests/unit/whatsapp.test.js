@@ -18,11 +18,11 @@ test('round-trips unicode and URL-special characters', () => {
 test('formatRfqMessage omits empty notes', () => {
   const m = formatRfqMessage({
     name: 'A', company: 'B', email: 'a@b.co', phone: '+6591234567',
-    destination: 'Port Klang', grade: 'Grade A', volume: 'Trial 1×20ft', incoterm: 'FOB Tanjung Emas', notes: '  ',
+    destination: 'Port Klang', volume: 'Trial 1×20ft', incoterm: 'FOB Tanjung Emas', notes: '  ',
   });
   expect(m.split('\n')).toEqual([
-    'Hello Amanah Indo Trade, I would like a quotation.', 'Name: A', 'Company: B',
-    'Email: a@b.co', 'Phone: +6591234567', 'Destination: Port Klang', 'Grade: Grade A',
+    'Hello Mitra Amanah Export, I would like a quotation.', 'Name: A', 'Company: B',
+    'Email: a@b.co', 'Phone: +6591234567', 'Destination: Port Klang',
     'Volume: Trial 1×20ft', 'Incoterm: FOB Tanjung Emas',
   ]);
 });
@@ -30,7 +30,7 @@ test('formatRfqMessage omits empty notes', () => {
 test('formatRfqMessage includes notes when present', () => {
   const m = formatRfqMessage({
     name: 'A', company: 'B', email: 'a@b.co', phone: '+6591234567',
-    destination: 'Port Klang', grade: 'Mixed', volume: 'Other', incoterm: 'CIF', notes: '10 kg sacks',
+    destination: 'Port Klang', volume: 'Other', incoterm: 'CIF', notes: '10 kg sacks',
   });
   expect(m.split('\n').at(-1)).toBe('Notes: 10 kg sacks');
 });
@@ -40,7 +40,7 @@ import { STRINGS, stringsFor } from '../../site/js/strings.js';
 test('formatRfqMessage uses given labels', () => {
   const m = formatRfqMessage({
     name: 'A', company: 'B', email: 'a@b.co', phone: '+60123456789',
-    destination: 'Port Klang', grade: 'Grade A', volume: 'Trial 1×20ft', incoterm: 'CIF', notes: 'x',
+    destination: 'Port Klang', volume: 'Trial 1×20ft', incoterm: 'CIF', notes: 'x',
   }, STRINGS.ms.whatsapp);
   expect(m.split('\n')[0]).toBe(STRINGS.ms.whatsapp.intro);
   expect(m).toContain(`${STRINGS.ms.whatsapp.company}: B`);
@@ -59,4 +59,12 @@ test('translated strings differ from English', () => {
     expect(STRINGS[lang].errors.name).not.toBe(STRINGS.en.errors.name);
     expect(STRINGS[lang].whatsapp.intro).not.toBe(STRINGS.en.whatsapp.intro);
   }
+});
+
+test('formatRfqMessage names the product after the intro when given', () => {
+  const m = formatRfqMessage({
+    product: 'Bima shallots', name: 'A', company: 'B', email: 'a@b.co', phone: '+60123456789',
+    destination: 'Port Klang', volume: '1×40ft', incoterm: 'CIF', notes: '',
+  });
+  expect(m.split('\n').slice(0, 3)).toEqual([STRINGS.en.whatsapp.intro, 'Product: Bima shallots', 'Name: A']);
 });

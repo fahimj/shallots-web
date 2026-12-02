@@ -140,6 +140,7 @@
 
 /* The hero's WhatsApp button sits directly below on the smallest phones. */
 @media (max-width: 359.98px) {
+  .brand-name { font-size: .72rem; letter-spacing: .01em; }
   .site-header .header-cta { display: none; }
 }
 
@@ -418,7 +419,6 @@
 .field-row { display: grid; gap: 16px; }
 @media (min-width: 640px) {
   .field-row { grid-template-columns: 1fr 1fr; }
-  .field-row-3 { grid-template-columns: repeat(3, 1fr); }
 }
 .field label { font-size: .9rem; font-weight: 600; }
 .req { color: var(--c-crimson); }

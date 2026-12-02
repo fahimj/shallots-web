@@ -15,7 +15,9 @@ figcaption { margin-top: 8px; font-size: .85rem; color: var(--c-muted); }
   .split { grid-template-columns: 1fr 1fr; gap: 48px; }
 }
 
-.media-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.media-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.media-pair.media-trio { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.media-trio figcaption { font-size: .8125rem; }
 .media-pair img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
 
 /* Hero */
@@ -163,3 +165,32 @@ figcaption { margin-top: 8px; font-size: .85rem; color: var(--c-muted); }
 @media (min-width: 1024px) { .contact-grid { grid-template-columns: 1fr 2fr; } }
 .wa-card { border-top: 4px solid var(--c-green); }
 .rfq-card { position: relative; }
+
+/* Breadcrumb (product pages, inside the dark hero) */
+.breadcrumb ol { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: .875rem; color: #d6d3d1; }
+.breadcrumb li + li::before { content: '›'; margin-right: 6px; color: #a8a29e; }
+.breadcrumb a { color: var(--c-white); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Products (homepage) */
+.product-grid { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 20px; }
+@media (min-width: 768px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+.product-card { display: flex; }
+.product-link {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  background: var(--c-white);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  transition: border-color .2s, box-shadow .2s;
+}
+.product-link:hover { border-color: var(--c-crimson); box-shadow: 0 6px 20px rgba(24, 24, 27, .08); }
+.product-link img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.product-body { padding: 20px 24px 24px; display: flex; flex-direction: column; flex: 1; }
+.product-body h3 { font-size: 1.25rem; margin-bottom: 8px; }
+.product-body p { color: var(--c-muted); }
+.product-cta { margin-top: auto; font-weight: 600; color: var(--c-crimson); }
+.product-link:hover .product-cta { text-decoration: underline; }
